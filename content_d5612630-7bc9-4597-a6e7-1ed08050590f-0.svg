@@ -1,0 +1,383 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <style>
+      .mono { font-family: 'Courier New', monospace; pointer-events: none; }
+      
+      /* Cinematic Camera: Track right and zoom in */
+      @keyframes trackRightZoom {
+        0% { transform: translate(0px, 0px) scale(1); }
+        100% { transform: translate(-150px, -30px) scale(1.25); }
+      }
+      .camera-rig { animation: trackRightZoom 10s infinite alternate ease-in-out; transform-origin: 400px 300px; }
+
+      /* Boids Group Motion (Macro) */
+      @keyframes flockFloat {
+        0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+        25% { transform: translate(30px, -15px) rotate(5deg); }
+        50% { transform: translate(10px, 10px) rotate(-2deg); }
+        75% { transform: translate(-20px, -5px) rotate(-4deg); }
+      }
+      .flock-core { animation: flockFloat 8s infinite ease-in-out; }
+
+      /* Boids Individual Jitter (Micro) */
+      @keyframes boidJitter {
+        0%, 100% { transform: translate(0,0) rotate(0deg); }
+        20% { transform: translate(6px,-8px) rotate(10deg); }
+        40% { transform: translate(-4px, 4px) rotate(-5deg); }
+        60% { transform: translate(-10px, -2px) rotate(-12deg); }
+        80% { transform: translate(5px, 6px) rotate(4deg); }
+      }
+      .boid { animation: boidJitter 2.5s infinite ease-in-out; }
+
+      /* Individual Pause & Walk (3 variations for stagger) */
+      @keyframes march1 { 0%, 15% { transform: translateX(0); } 25%, 45% { transform: translateX(40px); } 55%, 75% { transform: translateX(40px); } 85%, 100% { transform: translateX(90px); } }
+      @keyframes march2 { 0%, 25% { transform: translateX(0); } 35%, 55% { transform: translateX(50px); } 65%, 85% { transform: translateX(50px); } 95%, 100% { transform: translateX(110px); } }
+      @keyframes march3 { 0%, 10% { transform: translateX(0); } 20%, 40% { transform: translateX(30px); } 50%, 70% { transform: translateX(30px); } 80%, 100% { transform: translateX(80px); } }
+      .m1 { animation: march1 6s infinite ease-in-out; }
+      .m2 { animation: march2 7s infinite ease-in-out; }
+      .m3 { animation: march3 5.5s infinite ease-in-out; }
+
+      /* Superhero Flight Paths (Launch, Fly, Land loop) */
+      @keyframes fly1 {
+        0%, 15% { transform: translate(0,0) rotate(0deg); } /* Ground */
+        20% { transform: translate(0,10px) rotate(0deg); } /* Crouch */
+        30% { transform: translate(60px,-200px) rotate(35deg); } /* Launch! (Tilt forward so beam acts as thruster) */
+        50% { transform: translate(150px,-250px) rotate(15deg); } /* Fly right */
+        70% { transform: translate(0px,-180px) rotate(-20deg); } /* Bank left */
+        90% { transform: translate(-50px,-220px) rotate(10deg); } /* Return */
+        100% { transform: translate(0,0) rotate(0deg); } /* Land */
+      }
+      @keyframes fly2 {
+        0%, 15% { transform: translate(0,0) rotate(0deg); }
+        20% { transform: translate(0,15px) rotate(0deg); }
+        30% { transform: translate(-80px,-300px) rotate(-40deg); } /* Launch left */
+        50% { transform: translate(-150px,-280px) rotate(-10deg); } /* Cruise */
+        70% { transform: translate(50px,-350px) rotate(25deg); } /* Bank right */
+        90% { transform: translate(20px,-250px) rotate(-15deg); }
+        100% { transform: translate(0,0) rotate(0deg); }
+      }
+      @keyframes fly3 {
+        0%, 15% { transform: translate(0,0) rotate(0deg); }
+        20% { transform: translate(0,5px) rotate(0deg); }
+        30% { transform: translate(20px,-400px) rotate(45deg); } /* High vertical launch */
+        50% { transform: translate(100px,-380px) rotate(20deg); } /* Hover/Slide */
+        70% { transform: translate(-80px,-420px) rotate(-30deg); } /* Dive */
+        90% { transform: translate(-20px,-300px) rotate(10deg); }
+        100% { transform: translate(0,0) rotate(0deg); }
+      }
+      .fly1 { animation: fly1 7s infinite ease-in-out; animation-delay: -1s; }
+      .fly2 { animation: fly2 8s infinite ease-in-out; animation-delay: -3s; }
+      .fly3 { animation: fly3 6.5s infinite ease-in-out; animation-delay: -0.5s; }
+
+      /* Floating Motion for Grinning Spheres */
+      @keyframes floatOrbit1 {
+        0% { transform: translate(0px, 0px) scale(1); }
+        25% { transform: translate(60px, -40px) scale(1.1); }
+        50% { transform: translate(20px, -80px) scale(0.9); }
+        75% { transform: translate(-40px, -30px) scale(1.05); }
+        100% { transform: translate(0px, 0px) scale(1); }
+      }
+      @keyframes floatOrbit2 {
+        0% { transform: translate(0px, 0px) rotate(0deg); }
+        33% { transform: translate(-50px, 60px) rotate(120deg); }
+        66% { transform: translate(70px, 40px) rotate(240deg); }
+        100% { transform: translate(0px, 0px) rotate(360deg); }
+      }
+      @keyframes floatOrbit3 {
+        0% { transform: translate(0, 0); }
+        50% { transform: translate(-80px, -60px); }
+        100% { transform: translate(0, 0); }
+      }
+      .float1 { animation: floatOrbit1 9s infinite ease-in-out; }
+      .float2 { animation: floatOrbit2 12s infinite ease-in-out; transform-origin: center; }
+      .float3 { animation: floatOrbit3 7s infinite ease-in-out; }
+
+      /* Rig Kinematics */
+      @keyframes bodyBob { 0%, 100% { transform: translateY(0px); } 25%, 75% { transform: translateY(-6px); } 50% { transform: translateY(0px); } }
+      @keyframes legFrontSwing { 0% { transform: rotate(-40deg); } 50% { transform: rotate(40deg); } 100% { transform: rotate(-40deg); } }
+      @keyframes legBackSwing { 0% { transform: rotate(40deg); } 50% { transform: rotate(-40deg); } 100% { transform: rotate(40deg); } }
+      @keyframes calfFrontBend { 0% { transform: translateY(36px) rotate(0deg); } 25% { transform: translateY(36px) rotate(0deg); } 50% { transform: translateY(36px) rotate(80deg); } 75% { transform: translateY(36px) rotate(20deg); } 100% { transform: translateY(36px) rotate(0deg); } }
+      @keyframes calfBackBend { 0% { transform: translateY(36px) rotate(0deg); } 25% { transform: translateY(36px) rotate(80deg); } 50% { transform: translateY(36px) rotate(20deg); } 75% { transform: translateY(36px) rotate(0deg); } 100% { transform: translateY(36px) rotate(0deg); } }
+      @keyframes armFrontSwing { 0% { transform: translateY(-48px) rotate(40deg); } 50% { transform: translateY(-48px) rotate(-40deg); } 100% { transform: translateY(-48px) rotate(40deg); } }
+      @keyframes armBackSwing { 0% { transform: translateY(-48px) rotate(-40deg); } 50% { transform: translateY(-48px) rotate(40deg); } 100% { transform: translateY(-48px) rotate(-40deg); } }
+      
+      .body-rig { animation: bodyBob 0.8s infinite ease-in-out; transform-origin: 0 0; }
+      .leg-front { animation: legFrontSwing 0.8s infinite linear; transform-origin: 0 0; }
+      .calf-front { animation: calfFrontBend 0.8s infinite linear; transform-origin: 0 0; }
+      .leg-back { animation: legBackSwing 0.8s infinite linear; transform-origin: 0 0; }
+      .calf-back { animation: calfBackBend 0.8s infinite linear; transform-origin: 0 0; }
+      .arm-front { animation: armFrontSwing 0.8s infinite ease-in-out; transform-origin: 0 0; }
+      .arm-back { animation: armBackSwing 0.8s infinite ease-in-out; transform-origin: 0 0; }
+    </style>
+
+    <!-- Green Turbulent Plasma Filter -->
+    <filter id="plasma-green" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="1">
+        <animate attributeName="seed" from="1" to="100" dur="0.8s" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 3 0 0 0.8  0 0 0 0 0  0 0 0 0.7 0"/>
+    </filter>
+
+    <!-- Flame Flicker Filter for Spheres -->
+    <filter id="flame-flicker" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2" result="turbulence">
+        <animate attributeName="seed" from="1" to="10" dur="0.4s" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    
+    <!-- Glow Filter for Spheres -->
+    <filter id="fire-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Green Pulse Ring Filter -->
+    <filter id="green-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Full Walker Rig with Skyward Red Bolt Beam -->
+    <g id="walker-beam">
+      <g class="arm-back">
+        <rect x="-7" y="0" width="14" height="38" fill="#000000" />
+        <circle cx="0" cy="40" r="8" fill="#000000" />
+      </g>
+      <g class="leg-back">
+        <rect x="-9" y="0" width="18" height="36" fill="#000000" />
+        <g class="calf-back">
+          <rect x="-8" y="0" width="16" height="38" fill="#000000" />
+          <polygon points="-10,36 16,36 16,44 -10,44" fill="#cc0000" />
+        </g>
+      </g>
+      <g class="body-rig">
+        <polygon points="-24,0 24,0 20,-48 -20,-48" fill="#000000" />
+        <polygon points="-6,-48 6,-48 0,-10" fill="#ffffff" />
+        <polygon points="-10,-48 10,-48 6,-40 -6,-40" fill="#000000" />
+        <rect x="-8" y="-58" width="16" height="12" fill="#000000" />
+        <g transform="translate(0, -75)">
+          <circle cx="0" cy="0" r="24" fill="#000000" stroke="#cc0000" stroke-width="2" />
+          <polygon points="0,-20 -14,0 14,0" fill="none" stroke="#cc0000" stroke-width="3" />
+          <polygon points="-12,-2 -4,-4 -4,2 -12,4" fill="#cc0000" />
+          <polygon points="12,-2 4,-4 4,2 12,4" fill="#cc0000" />
+          <polygon points="0,8 -10,14 0,20 10,14" fill="none" stroke="#cc0000" stroke-width="2" />
+          <!-- The Red Dashed Bolt Beam (Thruster when tilted) -->
+          <line x1="0" y1="0" x2="0" y2="-600" stroke="#cc0000" stroke-width="3" stroke-dasharray="25, 600" opacity="0.9">
+            <animate attributeName="stroke-dashoffset" from="0" to="-625" dur="1.2s" repeatCount="indefinite"/>
+          </line>
+          <line x1="0" y1="0" x2="0" y2="-600" stroke="#ff3333" stroke-width="1" stroke-dasharray="10, 600" opacity="0.7">
+            <animate attributeName="stroke-dashoffset" from="0" to="-610" dur="0.8s" repeatCount="indefinite"/>
+          </line>
+        </g>
+      </g>
+      <g class="arm-front">
+        <rect x="-7" y="0" width="14" height="38" fill="#0a0a0a" />
+        <circle cx="0" cy="40" r="8" fill="#0a0a0a" />
+      </g>
+      <g class="leg-front">
+        <rect x="-9" y="0" width="18" height="36" fill="#0a0a0a" />
+        <g class="calf-front">
+          <rect x="-8" y="0" width="16" height="38" fill="#0a0a0a" />
+          <polygon points="-10,36 16,36 16,44 -10,44" fill="#cc0000" />
+        </g>
+      </g>
+    </g>
+
+    <!-- Single Boid Drone (Triangle) -->
+    <g id="boid-drone">
+      <polygon points="0,-8 -6,6 6,6" fill="#1a1a1a" stroke="#00ff00" stroke-width="1"/>
+      <circle cx="0" cy="0" r="2" fill="#00ff00"/>
+    </g>
+
+    <!-- Grinning Flame Sphere -->
+    <g id="fire-grin">
+      <g filter="url(#fire-glow)">
+        <g filter="url(#flame-flicker)">
+          <circle cx="0" cy="0" r="22" fill="#FF6600"/>
+          <circle cx="0" cy="0" r="18" fill="#FF9900"/>
+          <circle cx="0" cy="0" r="10" fill="#FFCC00">
+            <animate attributeName="r" values="10;13;10" dur="0.3s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+        <path d="M-18,4 Q0,26 18,4 Z" fill="#1a0500"/>
+        <path d="M-14,4 L-10,14 L-6,4 L-2,14 L2,4 L6,14 L10,4 L14,14 L18,4 Z" fill="#ffffff"/>
+        <path d="M-12,8 L-8,18 L-4,8 L0,18 L4,8 L8,18 L12,8 Z" fill="#ffffff"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+
+  <!-- Cinematic Camera Rig -->
+  <g class="camera-rig">
+    
+    <!-- Open Sky / Horizon (3D Space) -->
+    <rect x="0" y="0" width="800" height="400" fill="#ffffff"/>
+    <line x1="0" y1="400" x2="800" y2="400" stroke="#e0e0e0" stroke-width="2"/>
+    <polygon points="0,400 800,400 800,600 0,600" fill="#f0f0f0"/>
+    <g stroke="#e0e0e0" stroke-width="0.5">
+      <line x1="400" y1="400" x2="0" y2="600"/>
+      <line x1="400" y1="400" x2="200" y2="600"/>
+      <line x1="400" y1="400" x2="600" y2="600"/>
+      <line x1="400" y1="400" x2="800" y2="600"/>
+      <line x1="0" y1="450" x2="800" y2="450"/>
+      <line x1="0" y1="500" x2="800" y2="500"/>
+      <line x1="0" y1="550" x2="800" y2="550"/>
+    </g>
+
+    <!-- GREEN RADIUS RIPPLE (Top to Bottom) -->
+    <g filter="url(#green-glow)">
+      <ellipse cx="400" cy="-50" rx="20" ry="10" fill="none" stroke="#00ff00" stroke-width="6" opacity="0">
+        <animate attributeName="cy" from="-100" to="700" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="rx" from="50" to="900" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="ry" from="20" to="400" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0; 1; 0.8; 0" keyTimes="0; 0.1; 0.6; 1" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="stroke-width" values="12; 2" dur="4s" repeatCount="indefinite"/>
+      </ellipse>
+    </g>
+
+    <!-- FLOCK OF 25 DRONES (Boids Motion) -->
+    <g class="flock-core" transform="translate(350, 120)">
+      <use href="#boid-drone" class="boid" x="0" y="0" style="animation-delay: 0s;"/>
+      <use href="#boid-drone" class="boid" x="-15" y="20" style="animation-delay: -0.2s;"/>
+      <use href="#boid-drone" class="boid" x="15" y="20" style="animation-delay: -0.4s;"/>
+      <use href="#boid-drone" class="boid" x="-30" y="40" style="animation-delay: -0.1s;"/>
+      <use href="#boid-drone" class="boid" x="0" y="40" style="animation-delay: -0.5s;"/>
+      <use href="#boid-drone" class="boid" x="30" y="40" style="animation-delay: -0.3s;"/>
+      <use href="#boid-drone" class="boid" x="-45" y="60" style="animation-delay: -0.6s;"/>
+      <use href="#boid-drone" class="boid" x="-15" y="60" style="animation-delay: -0.2s;"/>
+      <use href="#boid-drone" class="boid" x="15" y="60" style="animation-delay: -0.8s;"/>
+      <use href="#boid-drone" class="boid" x="45" y="60" style="animation-delay: -0.4s;"/>
+      <use href="#boid-drone" class="boid" x="-60" y="80" style="animation-delay: -0.9s;"/>
+      <use href="#boid-drone" class="boid" x="-30" y="80" style="animation-delay: -0.1s;"/>
+      <use href="#boid-drone" class="boid" x="0" y="80" style="animation-delay: -0.7s;"/>
+      <use href="#boid-drone" class="boid" x="30" y="80" style="animation-delay: -0.3s;"/>
+      <use href="#boid-drone" class="boid" x="60" y="80" style="animation-delay: -0.5s;"/>
+      <use href="#boid-drone" class="boid" x="-75" y="100" style="animation-delay: -1.0s;"/>
+      <use href="#boid-drone" class="boid" x="-45" y="100" style="animation-delay: -0.2s;"/>
+      <use href="#boid-drone" class="boid" x="-15" y="100" style="animation-delay: -0.8s;"/>
+      <use href="#boid-drone" class="boid" x="15" y="100" style="animation-delay: -0.4s;"/>
+      <use href="#boid-drone" class="boid" x="45" y="100" style="animation-delay: -0.6s;"/>
+      <use href="#boid-drone" class="boid" x="75" y="100" style="animation-delay: -0.1s;"/>
+      <use href="#boid-drone" class="boid" x="-60" y="120" style="animation-delay: -0.9s;"/>
+      <use href="#boid-drone" class="boid" x="-20" y="120" style="animation-delay: -0.3s;"/>
+      <use href="#boid-drone" class="boid" x="20" y="120" style="animation-delay: -0.7s;"/>
+      <use href="#boid-drone" class="boid" x="60" y="120" style="animation-delay: -0.5s;"/>
+    </g>
+
+    <!-- Floating Grinning Fire Spheres -->
+    <g transform="translate(450, 150) scale(1.2)">
+      <g class="float1"><use href="#fire-grin" x="0" y="0"/></g>
+    </g>
+    <g transform="translate(150, 250) scale(0.9)">
+      <g class="float2"><use href="#fire-grin" x="0" y="0"/></g>
+    </g>
+    <g transform="translate(680, 350) scale(1.5)">
+      <g class="float3"><use href="#fire-grin" x="0" y="0"/></g>
+    </g>
+    <g transform="translate(300, 420) scale(0.7)">
+      <g class="float1" style="animation-delay: -3s;"><use href="#fire-grin" x="0" y="0"/></g>
+    </g>
+    <g transform="translate(600, 180) scale(0.8)">
+      <g class="float3" style="animation-delay: -5s;"><use href="#fire-grin" x="0" y="0"/></g>
+    </g>
+
+    <!-- AI AGENTS (34 Total: 31 Walking, 3 Flying Superheroes) -->
+    
+    <!-- Layer 1: Far Back (Scale 0.4) - 10 Agents Walking -->
+    <g transform="translate(0, 180) scale(0.4)">
+      <use href="#walker-beam" class="m1" x="100" y="0" style="animation-delay: 0s;"/>
+      <use href="#walker-beam" class="m2" x="250" y="0" style="animation-delay: -2s;"/>
+      <use href="#walker-beam" class="m3" x="400" y="0" style="animation-delay: -4s;"/>
+      <use href="#walker-beam" class="m1" x="550" y="0" style="animation-delay: -1s;"/>
+      <use href="#walker-beam" class="m2" x="700" y="0" style="animation-delay: -3s;"/>
+      <use href="#walker-beam" class="m3" x="850" y="0" style="animation-delay: -5s;"/>
+      <use href="#walker-beam" class="m1" x="1000" y="0" style="animation-delay: -0.5s;"/>
+      <use href="#walker-beam" class="m2" x="1150" y="0" style="animation-delay: -2.5s;"/>
+      <use href="#walker-beam" class="m3" x="1300" y="0" style="animation-delay: -4.5s;"/>
+      <use href="#walker-beam" class="m1" x="1450" y="0" style="animation-delay: -1.5s;"/>
+    </g>
+
+    <!-- Layer 2: Mid Far (Scale 0.55) - 8 Agents Walking -->
+    <g transform="translate(0, 230) scale(0.55)">
+      <use href="#walker-beam" class="m2" x="50" y="0" style="animation-delay: -1.2s;"/>
+      <use href="#walker-beam" class="m3" x="200" y="0" style="animation-delay: -3.2s;"/>
+      <use href="#walker-beam" class="m1" x="350" y="0" style="animation-delay: -0.2s;"/>
+      <use href="#walker-beam" class="m2" x="500" y="0" style="animation-delay: -2.2s;"/>
+      <use href="#walker-beam" class="m3" x="650" y="0" style="animation-delay: -4.2s;"/>
+      <use href="#walker-beam" class="m1" x="800" y="0" style="animation-delay: -1.7s;"/>
+      <use href="#walker-beam" class="m2" x="950" y="0" style="animation-delay: -3.7s;"/>
+      <use href="#walker-beam" class="m3" x="1100" y="0" style="animation-delay: -0.7s;"/>
+    </g>
+
+    <!-- Layer 3: Mid (Scale 0.7) - 7 Walking, 1 Flying -->
+    <g transform="translate(0, 290) scale(0.7)">
+      <use href="#walker-beam" class="m3" x="0" y="0" style="animation-delay: -2.1s;"/>
+      <use href="#walker-beam" class="m1" x="150" y="0" style="animation-delay: -4.1s;"/>
+      <!-- FLYING AGENT 1 -->
+      <g class="fly1">
+        <use href="#walker-beam" x="300" y="0"/>
+      </g>
+      <use href="#walker-beam" class="m3" x="450" y="0" style="animation-delay: -3.1s;"/>
+      <use href="#walker-beam" class="m1" x="600" y="0" style="animation-delay: -0.1s;"/>
+      <use href="#walker-beam" class="m2" x="750" y="0" style="animation-delay: -2.6s;"/>
+      <use href="#walker-beam" class="m3" x="900" y="0" style="animation-delay: -4.6s;"/>
+      <use href="#walker-beam" class="m1" x="1050" y="0" style="animation-delay: -1.6s;"/>
+    </g>
+
+    <!-- Layer 4: Near (Scale 0.85) - 4 Walking, 1 Flying -->
+    <g transform="translate(0, 350) scale(0.85)">
+      <use href="#walker-beam" class="m1" x="50" y="0" style="animation-delay: -0.8s;"/>
+      <use href="#walker-beam" class="m2" x="250" y="0" style="animation-delay: -2.8s;"/>
+      <!-- FLYING AGENT 2 -->
+      <g class="fly2">
+        <use href="#walker-beam" x="450" y="0"/>
+      </g>
+      <use href="#walker-beam" class="m1" x="650" y="0" style="animation-delay: -1.3s;"/>
+      <use href="#walker-beam" class="m2" x="850" y="0" style="animation-delay: -3.3s;"/>
+    </g>
+
+    <!-- Layer 5: Closest (Scale 1.0) - 2 Walking, 1 Flying -->
+    <g transform="translate(0, 410) scale(1.0)">
+      <use href="#walker-beam" class="m3" x="100" y="0" style="animation-delay: -1.9s;"/>
+      <!-- FLYING AGENT 3 -->
+      <g class="fly3">
+        <use href="#walker-beam" x="400" y="0"/>
+      </g>
+      <use href="#walker-beam" class="m2" x="700" y="0" style="animation-delay: -0.4s;"/>
+    </g>
+
+  </g>
+
+  <!-- Right Handed Green Plasma HUD -->
+  <rect x="600" y="0" width="200" height="600" fill="rgba(0,0,0,0.5)"/>
+  <rect x="600" y="0" width="200" height="600" filter="url(#plasma-green)"/>
+  <g style="pointer-events: none;">
+    <text x="620" y="40" font-size="14" fill="#fff" class="mono">SWARM_NET</text>
+    <text x="620" y="60" font-size="10" fill="#0f0" class="mono">AGENTS: 34</text>
+    <text x="620" y="80" font-size="10" fill="#0f0" class="mono">BOIDS: 25</text>
+    <text x="620" y="110" font-size="10" fill="#0f0" class="mono">VISOR BEAMS: ACTIVE</text>
+    <text x="620" y="130" font-size="10" fill="#0f0" class="mono">GREEN PULSE: SYNCING</text>
+    <rect x="620" y="140" width="80" height="6" fill="#00ff00">
+      <animate attributeName="width" values="20;80;20" dur="4s" repeatCount="indefinite"/>
+    </rect>
+    <text x="620" y="180" font-size="10" fill="#0f0" class="mono">FLOCK SYNC: NOMINAL</text>
+    <text x="620" y="220" font-size="10" fill="#0f0" class="mono">COHESION: OK</text>
+    <text x="620" y="270" font-size="10" fill="#FF9900" class="mono">ANOMALY DETECTED</text>
+    <text x="620" y="290" font-size="10" fill="#FF9900" class="mono">FIRE SPHERES: 5</text>
+    <text x="620" y="330" font-size="10" fill="#00ffff" class="mono">SUPERFLIGHT: ENGAGED</text>
+    <text x="620" y="350" font-size="10" fill="#00ffff" class="mono">AIRBORNE UNITS: 3</text>
+    <text x="620" y="370" font-size="10" fill="#00ffff" class="mono">PROPULSION: VISOR</text>
+    <rect x="620" y="380" width="80" height="6" fill="#cc0000">
+      <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+</svg>

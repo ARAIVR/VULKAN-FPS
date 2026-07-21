@@ -1,0 +1,246 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <style>
+      text { font-family: 'Impact', 'Arial Black', sans-serif; pointer-events: none; }
+      .mono { font-family: 'Courier New', monospace; }
+      
+      /* --- ISOMETRIC GRID FADE --- */
+      @keyframes gridPulse { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.3; } }
+      .iso-grid { animation: gridPulse 4s infinite ease-in-out; }
+      
+      /* --- BIPED RIG KINEMATICS (Marching in Place) --- */
+      @keyframes bodyBob {
+        0%, 100% { transform: translateY(0px); }
+        25%, 75% { transform: translateY(-4px); }
+        50% { transform: translateY(0px); }
+      }
+      @keyframes legFrontSwing {
+        0% { transform: rotate(-35deg); } 50% { transform: rotate(35deg); } 100% { transform: rotate(-35deg); }
+      }
+      @keyframes legBackSwing {
+        0% { transform: rotate(35deg); } 50% { transform: rotate(-35deg); } 100% { transform: rotate(35deg); }
+      }
+      @keyframes calfFrontBend {
+        0% { transform: translateY(30px) rotate(0deg); } 25% { transform: translateY(30px) rotate(0deg); } 
+        50% { transform: translateY(30px) rotate(70deg); } 75% { transform: translateY(30px) rotate(15deg); } 100% { transform: translateY(30px) rotate(0deg); }
+      }
+      @keyframes calfBackBend {
+        0% { transform: translateY(30px) rotate(0deg); } 25% { transform: translateY(30px) rotate(70deg); } 
+        50% { transform: translateY(30px) rotate(15deg); } 75% { transform: translateY(30px) rotate(0deg); } 100% { transform: translateY(30px) rotate(0deg); }
+      }
+      @keyframes armFrontSwing {
+        0% { transform: translateY(-40px) rotate(30deg); } 50% { transform: translateY(-40px) rotate(-30deg); } 100% { transform: translateY(-40px) rotate(30deg); }
+      }
+      @keyframes armBackSwing {
+        0% { transform: translateY(-40px) rotate(-30deg); } 50% { transform: translateY(-40px) rotate(30deg); } 100% { transform: translateY(-40px) rotate(-30deg); }
+      }
+      
+      .body-rig { animation: bodyBob 0.8s infinite ease-in-out; transform-origin: 0 0; }
+      .leg-front { animation: legFrontSwing 0.8s infinite linear; transform-origin: 0 0; }
+      .calf-front { animation: calfFrontBend 0.8s infinite linear; transform-origin: 0 0; }
+      .leg-back { animation: legBackSwing 0.8s infinite linear; transform-origin: 0 0; }
+      .calf-back { animation: calfBackBend 0.8s infinite linear; transform-origin: 0 0; }
+      .arm-front { animation: armFrontSwing 0.8s infinite ease-in-out; transform-origin: 0 0; }
+      .arm-back { animation: armBackSwing 0.8s infinite ease-in-out; transform-origin: 0 0; }
+      
+      /* Stagger the marching animations within the squads */
+      .squad g { animation-delay: -0.2s; }
+      .squad g:nth-child(2) { animation-delay: -0.4s; }
+      .squad g:nth-child(3) { animation-delay: -0.1s; }
+      .squad g:nth-child(4) { animation-delay: -0.6s; }
+
+      /* --- QUAD SPIDER KINEMATICS (Isometric Top-Down) --- */
+      @keyframes spiderBob {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+      }
+      @keyframes spiderStepA {
+        0%, 100% { transform: rotate(-25deg); } 
+        50% { transform: rotate(25deg); }
+      }
+      @keyframes spiderStepB {
+        0%, 100% { transform: rotate(25deg); } 
+        50% { transform: rotate(-25deg); }
+      }
+      .spider-root { animation: spiderBob 2s infinite ease-in-out; transform-origin: 400px 300px; }
+      .s-leg-a { animation: spiderStepA 1.5s infinite ease-in-out; transform-origin: 0 0; }
+      .s-leg-b { animation: spiderStepB 1.5s infinite ease-in-out; transform-origin: 0 0; }
+      
+      /* --- UI ELEMENTS --- */
+      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.3; } }
+      .trait-text { animation: blink 1s infinite step-end; }
+      
+    </style>
+
+    <!-- ISOMETRIC GRID PATTERN -->
+    <pattern id="isoGrid" width="100" height="50" patternUnits="userSpaceOnUse">
+      <polygon points="50,0 100,25 50,50 0,25" fill="none" stroke="#000000" stroke-width="1" opacity="0.15"/>
+      <line x1="0" y1="25" x2="50" y2="0" stroke="#cc0000" stroke-width="1" opacity="0.1"/>
+      <line x1="50" y1="50" x2="100" y2="25" stroke="#cc0000" stroke-width="1" opacity="0.1"/>
+    </pattern>
+
+    <!-- THE WALKER RIG (Biped) -->
+    <g id="walker">
+      <g class="arm-back">
+        <rect x="-6" y="0" width="12" height="32" fill="#000000" />
+        <circle cx="0" cy="34" r="6" fill="#000000" />
+      </g>
+      <g class="leg-back">
+        <rect x="-7" y="0" width="14" height="30" fill="#000000" />
+        <g class="calf-back">
+          <rect x="-6" y="0" width="12" height="32" fill="#000000" />
+          <polygon points="-8,30 14,30 14,36 -8,36" fill="#cc0000" />
+        </g>
+      </g>
+      <g class="body-rig">
+        <polygon points="-20,0 20,0 16,-40 -16,-40" fill="#000000" />
+        <polygon points="-16,-40 -3,-40 -10,-8" fill="#1a1a1a" />
+        <polygon points="16,-40 3,-40 10,-8" fill="#1a1a1a" />
+        <polygon points="-5,-40 5,-40 0,-8" fill="#ffffff" />
+        <polygon points="-8,-40 8,-40 5,-33 -5,-33" fill="#000000" />
+        <rect x="-6" y="-48" width="12" height="10" fill="#000000" />
+        <g transform="translate(0, -62)">
+          <circle cx="0" cy="0" r="20" fill="#000000" stroke="#cc0000" stroke-width="2" />
+          <polygon points="0,-16 -12,0 12,0" fill="none" stroke="#cc0000" stroke-width="2.5" />
+          <polygon points="-10,-2 -3,-3 -3,2 -10,3" fill="#cc0000" />
+          <polygon points="10,-2 3,-3 3,2 10,3" fill="#cc0000" />
+          <polygon points="0,6 -8,12 0,16 8,12" fill="none" stroke="#cc0000" stroke-width="2" />
+        </g>
+      </g>
+      <g class="arm-front">
+        <rect x="-6" y="0" width="12" height="32" fill="#0a0a0a" />
+        <circle cx="0" cy="34" r="6" fill="#0a0a0a" />
+      </g>
+      <g class="leg-front">
+        <rect x="-7" y="0" width="14" height="30" fill="#0a0a0a" />
+        <g class="calf-front">
+          <rect x="-6" y="0" width="12" height="32" fill="#0a0a0a" />
+          <polygon points="-8,30 14,30 14,36 -8,36" fill="#cc0000" />
+        </g>
+      </g>
+    </g>
+
+    <!-- THE QUAD SPIDER RIG (Isometric Top-Down) -->
+    <g id="spider">
+      <!-- Far Legs (Group B) -->
+      <g class="s-leg-b" transform="translate(0, -60)"><polyline points="0,0 -40,-40 -80,-40" fill="none" stroke="#000000" stroke-width="12" stroke-linejoin="miter"/></g>
+      <g class="s-leg-a" transform="translate(0, -60)"><polyline points="0,0 40,-40 80,-40" fill="none" stroke="#000000" stroke-width="12" stroke-linejoin="miter"/></g>
+      <g class="s-leg-b" transform="translate(0, -60)"><polyline points="0,0 -60,0 -80,40" fill="none" stroke="#000000" stroke-width="12" stroke-linejoin="miter"/></g>
+      <g class="s-leg-a" transform="translate(0, -60)"><polyline points="0,0 60,0 80,40" fill="none" stroke="#000000" stroke-width="12" stroke-linejoin="miter"/></g>
+
+      <!-- Spider Body (Thick Geometric Hexagon) -->
+      <polygon points="0,-60 60,-30 60,30 0,60 -60,30 -60,-30" fill="#000000" stroke="#cc0000" stroke-width="4"/>
+      <!-- Inner Core -->
+      <polygon points="0,-30 30,-15 30,15 0,30 -30,15 -30,-15" fill="none" stroke="#cc0000" stroke-width="2"/>
+      
+      <!-- Head/Mandibles (Front) -->
+      <polygon points="0,-60 -20,-90 0,-110 20,-90" fill="#000000" />
+      
+      <!-- Red Eyes (Clustered, menacing) -->
+      <polygon points="-10,-80 -20,-95 -10,-100" fill="#cc0000" />
+      <polygon points="10,-80 20,-95 10,-100" fill="#cc0000" />
+      <polygon points="0,-95 -5,-110 5,-110" fill="#cc0000" />
+      <polygon points="-5,-70 5,-70 0,-80" fill="#ffffff" /> <!-- Glaring highlight -->
+
+      <!-- Near Legs (Group A) -->
+      <g class="s-leg-a" transform="translate(0, 60)"><polyline points="0,0 -40,40 -80,40" fill="none" stroke="#000000" stroke-width="16" stroke-linejoin="miter"/><circle cx="-80" cy="40" r="10" fill="#cc0000" /></g>
+      <g class="s-leg-b" transform="translate(0, 60)"><polyline points="0,0 40,40 80,40" fill="none" stroke="#000000" stroke-width="16" stroke-linejoin="miter"/><circle cx="80" cy="40" r="10" fill="#cc0000" /></g>
+      <g class="s-leg-a" transform="translate(0, 60)"><polyline points="0,0 -60,0 -80,-40" fill="none" stroke="#000000" stroke-width="16" stroke-linejoin="miter"/><circle cx="-80" cy="-40" r="10" fill="#cc0000" /></g>
+      <g class="s-leg-b" transform="translate(0, 60)"><polyline points="0,0 60,0 80,-40" fill="none" stroke="#000000" stroke-width="16" stroke-linejoin="miter"/><circle cx="80" cy="-40" r="10" fill="#cc0000" /></g>
+    </g>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect width="100%" height="100%" fill="#ffffff" />
+  
+  <!-- Isometric 3D Space Grid -->
+  <rect width="100%" height="100%" fill="url(#isoGrid)" class="iso-grid" />
+  
+  <!-- Constructivist Framing Elements -->
+  <polygon points="0,0 120,0 0,120" fill="#cc0000" />
+  <polygon points="800,600 680,600 800,480" fill="#000000" />
+  
+  <!-- Top UI Text -->
+  <text x="400" y="50" font-size="36" fill="#000000" text-anchor="middle" letter-spacing="6">ISOMETRIC AGENT ARRAY</text>
+  <rect x="250" y="60" width="300" height="4" fill="#cc0000" />
+  <text x="400" y="85" font-size="14" fill="#000000" text-anchor="middle" letter-spacing="3" class="mono">EDGEMAFIA_SPATIAL_MAPPING_V3</text>
+
+  <!-- Center Radar/Targeting UI -->
+  <circle cx="400" cy="300" r="180" fill="none" stroke="#cc0000" stroke-width="1" stroke-dasharray="10 10" opacity="0.5"/>
+  <circle cx="400" cy="300" r="240" fill="none" stroke="#000000" stroke-width="1" stroke-dasharray="5 15" opacity="0.3"/>
+  <line x1="400" y1="100" x2="400" y2="500" stroke="#000000" stroke-width="1" opacity="0.2"/>
+  <line x1="200" y1="300" x2="600" y2="300" stroke="#000000" stroke-width="1" opacity="0.2"/>
+
+  <!-- The Giant Quad Spider (Center Layer) -->
+  <g class="spider-root">
+    <use href="#spider" x="400" y="300" />
+  </g>
+
+  <!-- 
+    AGENT ARRAYS (Squads surrounding the Spider) 
+    Rotated to face the center (400, 300)
+  -->
+  
+  <!-- SQUAD 1: Top Left (Facing Bottom Right) -->
+  <g class="squad" transform="translate(220, 200) scale(0.5) rotate(135)">
+    <use href="#walker" x="0" y="0" />
+    <text x="0" y="-90" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(-135)">ID:8492 | T:85 P:12 A:05</text>
+    
+    <use href="#walker" x="40" y="40" />
+    <text x="40" y="-50" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(-135) translate(-40,-40)">ID:8493 | T:45 P:60 A:30</text>
+    
+    <use href="#walker" x="-40" y="-40" />
+    <text x="-40" y="-130" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(-135) translate(40,40)">ID:8494 | T:10 P:95 A:85</text>
+  </g>
+
+  <!-- SQUAD 2: Top Right (Facing Bottom Left) -->
+  <g class="squad" transform="translate(580, 200) scale(0.5) rotate(-135)">
+    <use href="#walker" x="0" y="0" />
+    <text x="0" y="-90" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(135)">ID:1190 | T:30 P:80 A:60</text>
+    
+    <use href="#walker" x="40" y="40" />
+    <text x="40" y="-50" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(135) translate(-40,-40)">ID:1191 | T:50 P:50 A:50</text>
+    
+    <use href="#walker" x="-40" y="-40" />
+    <text x="-40" y="-130" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(135) translate(40,40)">ID:1192 | T:90 P:05 A:10</text>
+  </g>
+
+  <!-- SQUAD 3: Bottom Left (Facing Top Right) -->
+  <g class="squad" transform="translate(220, 400) scale(0.5) rotate(45)">
+    <use href="#walker" x="0" y="0" />
+    <text x="0" y="-90" font-size="20" fill="#cc0000" text-anchor="middle" class="mono trait-text" transform="rotate(-45)">ID:4045 | T:05 P:99 A:95</text>
+    
+    <use href="#walker" x="40" y="40" />
+    <text x="40" y="-50" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(-45) translate(-40,-40)">ID:4046 | T:60 P:30 A:20</text>
+    
+    <use href="#walker" x="-40" y="-40" />
+    <text x="-40" y="-130" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(-45) translate(40,40)">ID:4047 | T:20 P:40 A:75</text>
+  </g>
+
+  <!-- SQUAD 4: Bottom Right (Facing Top Left) -->
+  <g class="squad" transform="translate(580, 400) scale(0.5) rotate(-45)">
+    <use href="#walker" x="0" y="0" />
+    <text x="0" y="-90" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(45)">ID:7733 | T:80 P:20 A:15</text>
+    
+    <use href="#walker" x="40" y="40" />
+    <text x="40" y="-50" font-size="20" fill="#000000" text-anchor="middle" class="mono" transform="rotate(45) translate(-40,-40)">ID:7734 | T:45 P:45 A:45</text>
+    
+    <use href="#walker" x="-40" y="-40" />
+    <text x="-40" y="-130" font-size="20" fill="#cc0000" text-anchor="middle" class="mono trait-text" transform="rotate(45) translate(40,40)">ID:7735 | T:10 P:85 A:90</text>
+  </g>
+
+  <!-- Console Output UI (Top Left Overlay) -->
+  <g transform="translate(30, 120)">
+    <rect x="0" y="0" width="180" height="60" fill="#000000" />
+    <rect x="2" y="2" width="176" height="56" fill="none" stroke="#cc0000" stroke-width="1" />
+    <text x="10" y="20" font-size="10" fill="#cc0000" class="mono">SPATIAL_KERNEL_ACTIVE</text>
+    <text x="10" y="35" font-size="10" fill="#ffffff" class="mono">&gt; AGENTS: 12 / 100,000</text>
+    <text x="10" y="50" font-size="10" fill="#ffffff" class="mono">&gt; TARGET: QUAD_ENTITY_01</text>
+  </g>
+
+  <!-- Bottom Soviet Banner -->
+  <polygon points="0,550 800,550 800,600 0,600" fill="#000000" />
+  <polygon points="0,550 800,550 800,558 0,558" fill="#cc0000" />
+  <text x="400" y="585" font-size="18" fill="#ffffff" text-anchor="middle" letter-spacing="5" class="mono">3D ISOMETRIC ARRAY | CLIQUE FORMATION | TARGETED INFERENCE</text>
+
+</svg>

@@ -1,0 +1,83 @@
+<svg width="800" height="1000" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="#ffffff" />
+
+  <!-- Constructivist Geometry -->
+  <polygon points="0,1000 400,400 800,1000" fill="#000000" />
+  <polygon points="0,1000 400,500 800,1000" fill="#cc0000" />
+  <rect x="0" y="100" width="800" height="60" fill="#cc0000" />
+
+  <!-- Title Typography -->
+  <text x="400" y="90" font-family="Impact, Arial, sans-serif" font-size="48" fill="#000000" text-anchor="middle" letter-spacing="3">THE CYCLES</text>
+  <text x="400" y="140" font-family="Arial, sans-serif" font-size="16" fill="#ffffff" text-anchor="middle" letter-spacing="4">DECEPTION | LOYALTY | CLIQUES</text>
+
+  <!-- Central Circular Game Cycle Diagram -->
+  <!-- Outer Ring -->
+  <circle cx="400" cy="500" r="200" fill="none" stroke="#000000" stroke-width="8" />
+  <circle cx="400" cy="500" r="180" fill="none" stroke="#cc0000" stroke-width="4" stroke-dasharray="20 10" />
+  
+  <!-- Cycle Nodes (Pawns) -->
+  <!-- Node 1: Day/Vote (Top) -->
+  <circle cx="400" cy="300" r="40" fill="#ffffff" stroke="#000000" stroke-width="4" />
+  <text x="400" y="305" font-family="Arial" font-size="12" fill="#000000" text-anchor="middle" font-weight="bold">VOTE</text>
+  
+  <!-- Node 2: Faction (Right) -->
+  <circle cx="600" cy="500" r="40" fill="#cc0000" stroke="#000000" stroke-width="4" />
+  <text x="600" y="505" font-family="Arial" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">CLIQUE</text>
+  
+  <!-- Node 3: Betrayal (Bottom) -->
+  <circle cx="400" cy="700" r="40" fill="#000000" stroke="#cc0000" stroke-width="4" />
+  <text x="400" y="705" font-family="Arial" font-size="12" fill="#cc0000" text-anchor="middle" font-weight="bold">BETRAY</text>
+
+  <!-- Node 4: Night (Left) -->
+  <circle cx="200" cy="500" r="40" fill="#ffffff" stroke="#000000" stroke-width="4" />
+  <text x="200" y="505" font-family="Arial" font-size="12" fill="#000000" text-anchor="middle" font-weight="bold">NIGHT</text>
+
+  <!-- Directional Arrows for Cycle -->
+  <polygon points="430,300 450,280 450,320" fill="#000000" />
+  <polygon points="600,530 620,550 580,550" fill="#000000" />
+  <polygon points="370,700 350,680 350,720" fill="#cc0000" />
+  <polygon points="200,470 180,450 220,450" fill="#cc0000" />
+
+  <!-- Deception Network Lines (Inside Circle) -->
+  <!-- Red strings connecting nodes to show hidden agendas -->
+  <line x1="400" y1="300" x2="200" y2="500" stroke="#cc0000" stroke-width="2" />
+  <line x1="200" y1="500" x2="600" y2="500" stroke="#000000" stroke-width="2" stroke-dasharray="5 5" />
+  <line x1="600" y1="500" x2="400" y2="700" stroke="#cc0000" stroke-width="2" />
+  <line x1="400" y1="700" x2="200" y2="500" stroke="#000000" stroke-width="2" stroke-dasharray="5 5" />
+
+  <!-- UI Window: Social Physics Console -->
+  <rect x="50" y="750" width="320" height="180" fill="#ffffff" stroke="#000000" stroke-width="4" />
+  <rect x="50" y="750" width="320" height="30" fill="#000000" />
+  <text x="60" y="770" font-family="monospace" font-size="14" fill="#cc0000">MAFIA_GAME_LOOP.CPP</text>
+  
+  <text x="60" y="800" font-family="monospace" font-size="12" fill="#000000">&gt; CYCLE: 4521</text>
+  <text x="60" y="820" font-family="monospace" font-size="12" fill="#000000">&gt; AGENT_001: DECEIVING AGENT_45</text>
+  <text x="60" y="840" font-family="monospace" font-size="12" fill="#cc0000">&gt; AGENT_45: VOTED TO ELIMINATE P1</text>
+  <text x="60" y="860" font-family="monospace" font-size="12" fill="#000000">&gt; CLIQUE_SIZE: 14</text>
+  <text x="60" y="880" font-family="monospace" font-size="12" fill="#000000">&gt; TRUST_MATRIX: ASYMMETRIC</text>
+  <text x="60" y="910" font-family="monospace" font-size="12" fill="#cc0000" font-weight="bold">&gt; SECRET_HITLER_LOGIC_OK</text>
+
+  <!-- UI Window: Clique Formation Graph -->
+  <rect x="430" y="750" width="320" height="180" fill="#000000" />
+  <rect x="435" y="755" width="310" height="170" fill="none" stroke="#cc0000" stroke-width="2" />
+  <text x="450" y="780" font-family="monospace" font-size="12" fill="#cc0000">FACTION_DRIFT_ANALYTICS</text>
+  
+  <!-- Abstract Graph Nodes for Cliques -->
+  <circle cx="500" cy="850" r="10" fill="#cc0000" />
+  <circle cx="550" cy="830" r="10" fill="#ffffff" />
+  <circle cx="580" cy="870" r="10" fill="#cc0000" />
+  <circle cx="620" cy="840" r="10" fill="#ffffff" />
+  <circle cx="680" cy="880" r="10" fill="#cc0000" />
+  <circle cx="650" cy="900" r="10" fill="#ffffff" />
+  
+  <!-- Connections -->
+  <line x1="500" y1="850" x2="550" y2="830" stroke="#ffffff" stroke-width="1" />
+  <line x1="550" y1="830" x2="620" y2="840" stroke="#ffffff" stroke-width="1" />
+  <line x1="580" y1="870" x2="680" y2="880" stroke="#cc0000" stroke-width="1" />
+  <line x1="620" y1="840" x2="650" y2="900" stroke="#ffffff" stroke-width="1" />
+  <line x1="580" y1="870" x2="500" y2="850" stroke="#cc0000" stroke-width="1" />
+
+  <!-- Footer -->
+  <text x="400" y="985" font-family="Arial, sans-serif" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">EDGEMAFIA | SHEET 0003 / 2000 | EMERGENT NARRATIVE</text>
+</svg>
