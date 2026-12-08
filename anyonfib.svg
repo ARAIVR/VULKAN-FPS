@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="ui-monospace,Menlo,Consolas,monospace" style="background:#070b14;user-select:none;touch-action:none">
+<title>Aton Ra Anyon Instrument</title>
+<desc>Exact fusion-tree simulation of 3 to 8 Fibonacci anyons, with a single-qubit braid compiler and live consistency checks.</desc>
+<g id="g"/>
+<script><![CDATA[
+const P=(1+Math.sqrt(5))/2, G=document.getElementById('g');
+// complex numbers as [re,im]
+const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]], add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const cis=t=>[Math.cos(t),Math.sin(t)], conj=a=>[a[0],-a[1]];
+const R=[cis(-4*Math.PI/5),cis(3*Math.PI/5)];           // R^{tt}_1, R^{tt}_t
+const F=[[1/P,1/Math.sqrt(P)],[1/Math.sqrt(P),-1/P]];
+const B=s=>[0,1].map(i=>[0,1].map(j=>[0,1].reduce((z,k)=>add(z,mul([F[i][k]*F[k][j],0],s>0?R[k]:conj(R[k]))),[0,0])));
+// fusion paths x0=1, x1=t, ..., xn=q, never two vacua in a row
+function basis(n,q){let a=[[0,1]];for(let k=2;k<=n;k++)a=a.flatMap(x=>(x[k-1]?[0,1]:[1]).map(v=>[...x,v]));return a.filter(x=>x[n]===q)}
+function braid(bs,v,i,s){
+  const at=new Map(bs.map((x,k)=>[x.join(''),k])), out=bs.map(()=>[0,0]);
+  bs.forEach((x,k)=>{const a=x[i-1],b=x[i],c=x[i+1];
+    if(a&&c){const M=B(s);for(const e of[0,1]){const y=x.slice();y[i]=e;const j=at.get(y.join(''));out[j]=add(out[j],mul(M[e][b],v[k]))}}
+    else{const r=R[(a||c)?1:0];out[k]=add(out[k],mul(s>0?r:conj(r),v[k]))}});
+  return out}
+function pairVac(bs,v,i){let p=0;const t=new Map();
+  bs.forEach((x,k)=>{const a=x[i-1],b=x[i],c=x[i+1];
+    if(a&&c){const key=x.map((y,j)=>j===i?'_':y).join('');t.set(key,add(t.get(key)||[0,0],mul([F[0][b],0],v[k])))}
+    else if(!a&&!c)p+=v[k][0]**2+v[k][1]**2});
+  for(const z of t.values())p+=z[0]**2+z[1]**2;return p}
+// ---- consistency checks ----
+function Fs(a,b,c,d,e,f){const N=(x,y,z)=>x+y+z!==1;
+  if(!(N(a,b,e)&&N(e,c,d)&&N(b,c,f)&&N(a,f,d)))return 0;
+  return a&&b&&c&&d?F[e][f]:1}
+function checks(){
+  let pent=0;
+  for(let m=0;m<512;m++){const[a,b,c,d,e,p,q,r,s]=[...Array(9)].map((_,i)=>m>>i&1);
+    const N=(x,y,z)=>x+y+z!==1;
+    if(!(N(a,b,p)&&N(p,c,q)&&N(q,d,e)&&N(c,d,r)&&N(b,r,s)&&N(a,s,e)))continue;
+    let rhs=0;for(const t of[0,1])rhs+=Fs(a,b,c,q,p,t)*Fs(a,t,d,e,q,s)*Fs(b,c,d,s,t,r);
+    pent=Math.max(pent,Math.abs(Fs(p,c,d,e,q,r)*Fs(a,b,r,e,p,s)-rhs))}
+  let hex=0;const mid=[[1,0],R[1]];
+  for(const i of[0,1])for(const j of[0,1]){const l=mul(mul(R[i],[F[i][j],0]),R[j]);
+    const r=[0,1].reduce((z,k)=>add(z,mul([F[i][k]*F[k][j],0],mid[k])),[0,0]);hex=Math.max(hex,Math.hypot(l[0]-r[0],l[1]-r[1]))}
+  let yb=0,far=0,uni=0;
+  for(const q of[0,1]){const bs=basis(8,q);
+    bs.forEach((_,k)=>{const v=bs.map((_,j)=>[+(j===k),0]),run=w=>w.reduce((u,i)=>braid(bs,u,i,1),v);
+      const diff=(x,y)=>Math.max(...x.map((z,j)=>Math.hypot(z[0]-y[j][0],z[1]-y[j][1])));
+      for(let i=1;i<7;i++)yb=Math.max(yb,diff(run([i,i+1,i]),run([i+1,i,i+1])));
+      far=Math.max(far,diff(run([1,5]),run([5,1])));
+      for(let i=1;i<8;i++)uni=Math.max(uni,Math.abs(run([i]).reduce((s,z)=>s+z[0]**2+z[1]**2,0)-1))})}
+  return[['Pentagon',pent],['Hexagon',hex],['Yang-Baxter, 8 anyons',yb],['Distant braids commute',far],['Norm preserved',uni]]}
+// ---- single-qubit compiler (meet in the middle, SU(2) up to phase) ----
+const qm=(p,q)=>{const a=[p[0],p[1]],b=[p[2],p[3]],c=[q[0],q[1]],d=[q[2],q[3]];
+  const x=mul(a,c),y=mul(b,conj(d));return[x[0]-y[0],x[1]-y[1],...add(mul(a,d),mul(b,conj(c)))]};
+function su2(M){const det=add(mul(M[0][0],M[1][1]),mul([-1,0],mul(M[0][1],M[1][0])));
+  const k=cis(-Math.atan2(det[1],det[0])/2);return[...mul(k,M[0][0]),...mul(k,M[0][1])]}
+const cell=(q,o)=>q.reduce((k,x,i)=>k*64+Math.floor(x/.05)+o[i]+32,0);
+let table=null,grid=null;
+function build(){
+  const bs=basis(3,1),gens=[1,-1,2,-2].map(g=>{const c=[0,1].map(k=>braid(bs,[[+!k,0],[k,0]],Math.abs(g),Math.sign(g)));
+    return[g,su2([[c[0][0],c[1][0]],[c[0][1],c[1][1]]])]});
+  table=[{q:[1,0,0,0],w:[]}];grid=new Map();const seen=new Set();let front=table;
+  const key=q=>{const s=q.find(x=>Math.abs(x)>1e-6)<0?-1:1;return q.map(x=>Math.round(s*x*1e6)).join()};
+  seen.add(key(table[0].q));
+  for(let L=0;L<13;L++){const next=[];
+    for(const e of front)for(const[g,m]of gens){const q=qm(m,e.q),k=key(q);if(!seen.has(k)){seen.add(k);next.push({q,w:[...e.w,g]})}}
+    table=table.concat(next);front=next}
+  for(const e of table)for(const s of[1,-1]){const q=e.q.map(x=>x*s),k=cell(q,[0,0,0,0]);(grid.get(k)||grid.set(k,[]).get(k)).push([q,e])}}
+function compile(T){
+  if(!table)build();
+  const off=[...Array(81)].map((_,m)=>[0,1,2,3].map(i=>Math.floor(m/3**i)%3-1));
+  let best=-1,word=[];
+  for(const A of table){const need=qm([A.q[0],-A.q[1],-A.q[2],-A.q[3]],T);
+    for(const o of off)for(const[q,e]of grid.get(cell(need,o))||[]){const c=q[0]*need[0]+q[1]*need[1]+q[2]*need[2]+q[3]*need[3];
+      if(c>best){best=c;word=[...e.w,...A.w]}}}
+  return{word,err:Math.sqrt(Math.max(0,2-2*best))}}
+const h=Math.SQRT1_2, TARGET={
+  H:[[[h,0],[h,0]],[[h,0],[-h,0]]], X:[[[0,0],[1,0]],[[1,0],[0,0]]],
+  S:[[[1,0],[0,0]],[[0,0],[0,1]]], T:[[[1,0],[0,0]],[[0,0],cis(Math.PI/4)]]};
+// ---- state ----
+let n=3,q=1,word=[],yaw=.45,spin=false,drag=null,note='Add a braid, or compile a gate.',tab=0;
+const results=checks();
+const reset=()=>{word=[];if(n<3)n=3;if(n>8)n=8;if(!basis(n,q).length)q=1};
+function state(){const bs=basis(n,q);let v=bs.map((_,k)=>[+!k,0]);for(const g of word)v=braid(bs,v,Math.abs(g),Math.sign(g));return{bs,v}}
+
+// ---- shared 3D ----
+let mode=0,pitch=.55;
+const p3=(x,y,z)=>{const X=x*Math.cos(yaw)+z*Math.sin(yaw),Z=z*Math.cos(yaw)-x*Math.sin(yaw);
+  return[450+X,430+y*Math.cos(pitch)-Z*Math.sin(pitch),y*Math.sin(pitch)+Z*Math.cos(pitch)]};
+const dot=(p,r,c,o=1)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${c}" opacity="${o}"/>`;
+// decorative golden-angle cloud (no physical meaning)
+const cloud=()=>[...Array(420)].map((_,i)=>{const y=1-2*(i+.5)/420,r=Math.sqrt(1-y*y),a=i*2*Math.PI/(P*P);return dot(p3(330*r*Math.cos(a),330*y,330*r*Math.sin(a)),1.5,'#4fd1e8',.28)}).join('');
+// ---- Shor on a toy curve y^2 = x^3 + 7 (mod p) ----
+const PR=[13,43,67];let pi=1,E=null,step=0;
+const md=(a,m)=>(a%m+m)%m, inv=(a,m)=>{for(let i=1;i<m;i++)if(a*i%m===1)return i};
+function ec(A,C,p){if(!A)return C;if(!C)return A;if(A[0]===C[0]&&md(A[1]+C[1],p)===0)return null;
+  const l=A[0]===C[0]?md(3*A[0]*A[0]*inv(md(2*A[1],p),p),p):md((C[1]-A[1])*inv(md(C[0]-A[0],p),p),p),x=md(l*l-A[0]-C[0],p);
+  return[x,md(l*(A[0]-x)-A[1],p)]}
+function newKey(){const p=PR[pi],pts=[];for(let x=0;x<p;x++)for(let y=0;y<p;y++)if(md(y*y-x*x*x-7,p)===0)pts.push([x,y]);
+  const r=pts.length+1,G0=pts[0],mults=g=>{const m=[null];for(let i=1;i<r;i++)m.push(ec(m[i-1],g,p));return m};
+  const gm=mults(G0),Q=gm[1+Math.floor(Math.random()*(r-1))];E={p,r,pts,G:G0,gm,Q,qm:mults(Q)};step=0}
+function measure(){const{r,p,gm,qm}=E,f=[];for(let a=0;a<r;a++)for(let b=0;b<r;b++)f.push(String(ec(gm[a],qm[b],p)));
+  E.f=f;E.seen=f[Math.floor(Math.random()*f.length)];E.line=[];f.forEach((v,i)=>{if(v===E.seen)E.line.push([Math.floor(i/r),i%r])})}
+function fourier(){const{r,line}=E,c=[...Array(r)].map((_,i)=>Math.cos(2*Math.PI*i/r)),sn=c.map((_,i)=>Math.sin(2*Math.PI*i/r));
+  E.peaks=[];E.total=0;for(let j=0;j<r;j++)for(let k=0;k<r;k++){let x=0,y=0;for(const[a,b]of line){const t=(j*a+k*b)%r;x+=c[t];y+=sn[t]}
+    const P2=(x*x+y*y)/(r*r*line.length);E.total+=P2;if(P2>1e-9)E.peaks.push([j,k,P2])}}
+function recover(){const{r,peaks,gm,Q}=E,u=peaks.filter(z=>z[0]),[j,k]=u[Math.floor(Math.random()*u.length)];
+  E.j=j;E.k=k;E.d=k*inv(j,r)%r;E.ok=String(gm[E.d])===String(Q)}
+function shorView(){if(!E)newKey();const{r,p,pts,G:g,Q}=E;
+  const tor=(a,b)=>{const u=2*Math.PI*a/r,v=2*Math.PI*b/r,w=250+105*Math.cos(v);return p3(w*Math.cos(u),105*Math.sin(v),w*Math.sin(u))};
+  let list=[];
+  if(step<2)for(let a=0;a<r;a++)for(let b=0;b<r;b++)list.push([tor(a,b),r>50?1.8:3,step?'#34456e':`hsl(${(a*37+b*11)%360},70%,60%)`]);
+  else{for(let a=0;a<r;a+=2)for(let b=0;b<r;b+=2)list.push([tor(a,b),1.2,'#34456e']);
+    (step===2?E.line:E.peaks).forEach(([a,b])=>list.push([tor(a,b),6,step===2?'#ffd166':'#7bd88f']));
+    if(step===4)list.push([tor(E.j,E.k),13,'#ff7a59'])}
+  let s=list.sort((a,b)=>a[0][2]-b[0][2]).map(z=>dot(...z)).join('');
+  const cap=['Superposition: every pair (a,b), coloured by aG + bQ','Measure the point register: one winding line survives','Fourier transform: interference leaves peaks at k = jd','Read one peak and solve for the key'];
+  s+=T(40,110,step?cap[step-1]:'Torus of all exponent pairs (a,b). Press Step.','#c9d4e8',16);
+  s+=T(900,95,`Toy curve y² = x³ + 7 over F${p}, group order ${r}`,'#e8eefc',17)+T(900,122,`G = (${g})   public key Q = (${Q})`);
+  s+=`<rect x="900" y="145" width="402" height="402" fill="#0d1424" stroke="#40527d"/>`;
+  pts.forEach(([x,y])=>{const hit=x===Q[0]&&y===Q[1];s+=dot([904+x*394/p,543-y*394/p],hit?8:3.5,hit?'#ff7a59':'#4fd1e8')});
+  let info=step>1?`Measured point (${E.seen||''}), ${E.line.length} pairs remain`:'';
+  s+=T(900,580,info);
+  if(step>2)s+=T(900,610,`${E.peaks.length} peaks, total probability ${E.total.toFixed(6)}`);
+  if(step>3)s+=T(900,640,`j = ${E.j}, k = ${E.k}, d = k·j⁻¹ mod ${r} = ${E.d}`,'#ffd166',17)+T(900,668,E.ok?'Check: dG equals Q. Toy key recovered.':'Check failed',E.ok?'#7bd88f':'#ff7a59',17);
+  ['Classical simulation of the ideal algorithm on a tiny curve.','Bitcoin uses this equation over a 256-bit field.','This method cannot scale to a real key on any ordinary computer.'].forEach((l,i)=>s+=T(900,710+i*24,l,'#7f8db0',13));
+  return s+btn(40,820,150,'Step '+(step<4?step+1:'again'),'step')+btn(200,820,150,'New toy key','key')+btn(360,820,170,'Field size '+p,'size')}
+// ---- author's polygon progression ----
+const NP=[1,2,4,3,4,5,6,7,8],NI=[0,1,2,3,4,5,6,7,8],NAME=['point','line','parallel lines','triangle','square','pentagon','hexagon','heptagon','octagon'];
+let pick=8;
+function polyView(){let s=cloud();
+  const order=[...Array(9).keys()].map(i=>{const rad=40+i*27,z=(i-4)*55,n=i+1===4?3:i;
+    const pts=i===0?[[0,0]]:i===1?[[0,-rad],[0,rad]]:i===2?[[-rad/2,-rad],[-rad/2,rad],null,[rad/2,-rad],[rad/2,rad]]:[...Array(i+1)].map((_,k)=>{const a=k*2*Math.PI/i;return[rad*Math.cos(a),rad*Math.sin(a)]});
+    return{i,z,q:pts.map(v=>v&&p3(v[0],v[1],z)),d:p3(0,0,z)[2]}}).sort((a,b)=>a.d-b.d);
+  for(const{i,q}of order){const c=i===pick?'#ffd166':COL[i%8];
+    if(i===0)s+=dot(q[0],8,c);else s+=`<path d="${q.map((v,k)=>v?(k&&q[k-1]?'L':'M')+v[0].toFixed(1)+' '+v[1].toFixed(1):'').join('')}" fill="none" stroke="${c}" stroke-width="${i===pick?7:3}"/>`}
+  s+=T(40,110,'Aston Walker’s polygon progression (2024)','#e8eefc',20)+T(40,138,'4 = time. The shape is the “Thaqalayn” (الثقلين).','#c9d4e8');
+  ['Shape','nᵖ','nⁱ','Fib','τ states'].forEach((h,k)=>s+=T([900,1120,1210,1310,1430][k],120,h,'#7f8db0'));
+  for(let i=0;i<9;i++){const y=160+i*40,fib=[0,1,1,2,3,5,8,13,21][i];
+    s+=btn(900,y-23,190,NAME[i],'p'+i,i===pick)+T(1120,y,NP[i])+T(1210,y,NI[i])+T(1310,y,fib,'#ffd166')+T(1430,y,basis(i+1,0).length,'#7bd88f')}
+  return s+T(900,550,'τ states: computed here for 1 to 9 anyons, total charge 1.','#7f8db0',13)+T(900,574,'The counts match your Fib labels. Shapes do not enter the physics.','#7f8db0',13)}
+// ---- drawing ----
+const T=(x,y,s,c='#c9d4e8',z=15,a='start')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" text-anchor="${a}">${s}</text>`;
+const btn=(x,y,w,label,act,on)=>`<g data-a="${act}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${w}" height="34" rx="5" fill="${on?'#2b3d66':'#111a2e'}" stroke="#40527d"/>${T(x+w/2,y+22,label,'#e8eefc',14,'middle')}</g>`;
+const COL=['#ff7a59','#ffd166','#7bd88f','#4fd1e8','#7c9cff','#c08cff','#ff8ac2','#e8eefc'];
+const sg=g=>'σ'+Math.abs(g)+(g<0?'⁻¹':'');
+function braidView(){
+  const w=word.slice(-24),pos=[...Array(n).keys()],who=pos.slice(),dx=Math.min(120,640/(n-1)),dy=Math.min(70,600/Math.max(1,w.length));
+  for(const g of word.slice(0,-24)){const i=Math.abs(g)-1;[who[i],who[i+1]]=[who[i+1],who[i]]}
+  const X=i=>(i-(n-1)/2)*dx, pr=(x,y,z)=>[450+x*Math.cos(yaw)+z*Math.sin(yaw),y+(z*Math.cos(yaw)-x*Math.sin(yaw))*.22,z*Math.cos(yaw)-x*Math.sin(yaw)];
+  const seg=[];let y=720;
+  for(const g of w.length?w:[0]){const i=Math.abs(g)-1;
+    for(let k=0;k<10;k++){const at=t=>who.map((id,j)=>{let x=X(j),z=0;
+        if(g&&(j===i||j===i+1)){const a=Math.PI*t,m=(X(i)+X(i+1))/2,d=j===i?-1:1;x=m+d*dx/2*Math.cos(a);z=-d*Math.sign(g)*dx/2*Math.sin(a)}
+        return[id,pr(x,y-t*(w.length?dy:600),z)]});
+      const a=at(k/10),b=at((k+1)/10);a.forEach(([id,p],j)=>seg.push([id,p,b[j][1]]))}
+    if(g)[who[i],who[i+1]]=[who[i+1],who[i]];y-=w.length?dy:600}
+  seg.sort((a,b)=>a[1][2]+a[2][2]-b[1][2]-b[2][2]);
+  let s=seg.map(([id,a,b])=>{const l=`x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"`;return`<line ${l} stroke="#070b14" stroke-width="13"/><line ${l} stroke="${COL[id]}" stroke-width="6" stroke-linecap="round"/>`}).join('');
+  who.forEach((id,j)=>{const p=pr(X(j),y,0);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${COL[id]}"/><circle cx="${p[0]-4}" cy="${p[1]-5}" r="5" fill="#fff" opacity=".75"/><circle cx="${p[0]}" cy="${p[1]}" r="25" fill="${COL[id]}" opacity=".18"/>`+T(p[0],p[1]-20,'τ'+(j+1),COL[id],15,'middle')});
+  return s+T(40,750,'time runs upward'+(word.length>24?', last 24 of '+word.length+' braids shown':''),'#7f8db0',13)}
+function side(){
+  const{bs,v}=state();let s='';
+  ['State','Checks','secp256k1'].forEach((l,i)=>s+=btn(900+i*150,70,140,l,'tab'+i,tab===i));
+  if(tab===0){
+    s+=T(900,140,`${n} anyons, total charge ${q?'τ':'1'}, Hilbert dimension ${bs.length}`);
+    const rows=bs.map((x,k)=>[x.slice(1).map(c=>c?'τ':'1').join(''),v[k]]), many=rows.length>10;
+    if(many)rows.sort((a,b)=>b[1][0]**2+b[1][1]**2-a[1][0]**2-a[1][1]**2);
+    rows.slice(0,10).forEach(([l,z],k)=>{const p=z[0]**2+z[1]**2,y=170+k*27;
+      s+=T(900,y,'|'+l+'⟩')+`<rect x="1030" y="${y-13}" width="${p*360}" height="15" fill="hsl(${Math.atan2(z[1],z[0])*180/Math.PI},75%,62%)"/>`+T(1550,y,(100*p).toFixed(2)+'%','#c9d4e8',14,'end')});
+    s+=T(900,450,(many?'10 largest shown. ':'')+'Bar colour is the complex phase.','#7f8db0',13);
+    s+=T(900,490,'Chance each neighbouring pair fuses to vacuum');
+    for(let i=1;i<n;i++){const p=pairVac(bs,v,i),y=490+i*25;s+=T(900,y,`τ${i} τ${i+1}`)+`<rect x="1030" y="${y-12}" width="${p*360}" height="13" fill="#7c9cff"/>`+T(1550,y,(100*p).toFixed(2)+'%','#c9d4e8',14,'end')}
+  }else if(tab===1){
+    s+=T(900,150,'Largest numerical error, computed on load');
+    results.forEach(([l,e],i)=>s+=T(900,190+i*34,l)+T(1550,190+i*34,e.toExponential(1)+(e<1e-9?'  pass':'  FAIL'),e<1e-9?'#7bd88f':'#ff7a59',15,'end'));
+    ['Model: ideal, noiseless braiding in the fusion-tree basis.','F = [[1/φ, 1/√φ], [1/√φ, −1/φ]]','R(1) = exp(−4πi/5), R(τ) = exp(3πi/5)'].forEach((l,i)=>s+=T(900,390+i*28,l,'#7f8db0',14))
+  }else{
+    s+=T(900,150,'Published logical estimates for 256-bit ECDLP')+T(900,185,'Source','#7f8db0')+T(1330,185,'qubits','#7f8db0',14,'end')+T(1550,185,'Toffolis','#7f8db0',14,'end');
+    [['Roetteler et al. 2017','2,330','1.3×10¹¹'],['Litinski 2023','~2,500','~2×10⁸'],['Chevignard et al. 2026','~1,100','>10¹¹'],['Google 2026, low qubit','≤1,200','9×10⁷'],['Google 2026, low gate','≤1,450','7×10⁷'],['ePrint 2026/1916','~1,450','4×10⁷']]
+     .forEach((r,i)=>s+=T(900,220+i*30,r[0])+T(1330,220+i*30,r[1],'#c9d4e8',15,'end')+T(1550,220+i*30,r[2],'#c9d4e8',15,'end'));
+    ['At 4 anyons per qubit, 1,200 qubits is 4,800 τ anyons,','before any error correction or extra workspace.','Toffoli gates must also be compiled into long braids.','This lab simulates 8 anyons at most. It breaks no keys.','Shor targets ECC and RSA, not every cipher.'].forEach((l,i)=>s+=T(900,430+i*27,l,'#ffd166',14))}
+  return s}
+function draw(){
+  let head=T(40,45,'Aton Ra anyon instrument','#e8eefc',28);
+  ['Anyon braids','Toy curve Shor','Polygons'].forEach((l,i)=>head+=btn(900+i*190,18,180,l,'m'+i,mode===i));
+  if(mode){G.innerHTML=head+(mode===1?shorView():polyView())+btn(1450,820,110,'Spin','spin',spin);return}
+  let s=head+cloud()+T(40,72,'τ × τ = 1 + τ. Drag to turn the braid.','#7f8db0')+braidView()+side();
+  for(let i=1;i<n;i++){const x=40+(i-1)*108;s+=btn(x,775,50,'σ'+i,'g'+i)+btn(x+52,775,50,'σ'+i+'⁻¹','g-'+i)}
+  [['Anyons −','less'],['Anyons +','more'],['Charge '+(q?'τ':'1'),'q'],['Undo','undo'],['Clear','clear'],['Random','rand'],['Spin','spin'],['Copy word','copy']].forEach(([l,a],i)=>s+=btn(40+i*112,820,106,l,a,a==='spin'&&spin));
+  ['H','X','S','T'].forEach((k,i)=>s+=btn(960+i*150,820,140,'Compile '+k,'c'+k));
+  s+=T(900,765,note,'#ffd166',14);
+  const w=word.map(sg).join(' ');s+=T(40,880,'Word: '+(w.length>170?'… '+w.slice(-170):w||'empty'),'#c9d4e8',13);
+  G.innerHTML=s}
+function act(a){
+  if(/^m\d$/.test(a)){mode=+a[1];return draw()}
+  if(/^p\d$/.test(a)){pick=+a[1];return draw()}
+  if(a==='size'){pi=(pi+1)%3;newKey();return draw()}
+  if(a==='key'){newKey();return draw()}
+  if(a==='step'){if(step===4)newKey();else{step++;if(step===2)measure();if(step===3)fourier();if(step===4)recover()}return draw()}
+  if(a[0]==='g')word.push(+a.slice(1));
+  else if(a[0]==='c'&&TARGET[a[1]]){note='Searching…';draw();setTimeout(()=>{n=3;q=1;const r=compile(su2(TARGET[a[1]]));word=r.word;
+    note=`${a[1]}: ${word.length} braids, error ${r.err.toExponential(2)} (global phase ignored)`;draw()},40);return}
+  else if(a==='clear')word=[];
+  else if(a==='copy'){const t=word.map(sg).join(' ');try{navigator.clipboard.writeText(t).catch(()=>{});note='Copy requested.'}catch(e){note='Copy is blocked here.'}}
+  else if(a==='less'){n--;reset()}else if(a==='more'){n++;reset()}
+  else if(a==='q'){q^=1;reset()}else if(a==='undo')word.pop();
+  else if(a==='rand')for(let i=0;i<6;i++)word.push((1+Math.floor(Math.random()*(n-1)))*(Math.random()<.5?-1:1));
+  else if(a==='spin')spin=!spin;
+  else if(a.startsWith('tab'))tab=+a[3];
+  if(!['copy','spin'].includes(a)&&!a.startsWith('tab'))note='';
+  draw()}
+const root=document.documentElement;
+root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(b)act(b.getAttribute('data-a'));else drag=e.clientX});
+addEventListener('pointermove',e=>{if(drag!==null){yaw+=(e.clientX-drag)*.008;drag=e.clientX;draw()}});
+addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+addEventListener('keydown',e=>{if(mode)return;const m=e.code.match(/^Digit([1-7])$/);
+  if(m&&+m[1]<n&&!e.ctrlKey&&!e.metaKey)act('g'+(e.shiftKey?'-':'')+m[1]);else if(e.key==='Backspace'){e.preventDefault();act('undo')}});
+(function tick(){if(spin&&drag===null){yaw+=.006;draw()}requestAnimationFrame(tick)})();
+draw();
+]]></script>
+</svg>
